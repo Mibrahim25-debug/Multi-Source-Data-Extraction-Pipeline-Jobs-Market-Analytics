@@ -24,13 +24,6 @@ This project demonstrates a complete end-to-end data lifecycle:
 4. **Serve:** A `FastAPI` REST server acts as a bridge, securely delivering the database records to the frontend.
 5. **Visualize:** A custom, responsive UI built with Tailwind CSS and Chart.js displays the unified data feed in a sleek executive dashboard.
 
----
-
-### 📸 System Dashboard
-*(Add a screenshot of your beautiful black and chrome HTML dashboard here! Just drag and drop the image into GitHub later).*
-
----
-
 ### 💻 Local Setup & Installation
 
 Want to run this pipeline locally? Follow these simple steps:
