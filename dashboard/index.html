@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketSync | Executive Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #000000; /* Pure Obsidian Black */
+            color: #ededed; 
+            overflow-x: hidden; 
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Subtle Ambient Glow at the top */
+        .ambient-glow {
+            position: absolute;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Ultra-Minimal Premium Cards */
+        .premium-card { 
+            background: #0a0a0a; 
+            border: 1px solid #1f1f1f; 
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .premium-card:hover { 
+            border-color: #333333; 
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Minimalist Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+        /* Butter-Smooth Animations */
+        @keyframes fadeUp { 
+            from { opacity: 0; transform: translateY(15px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .animate-fade { animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .row-enter { animation: fadeUp 0.4s ease-out forwards; opacity: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+    <div class="ambient-glow"></div>
+
+    <nav class="w-full border-b border-[#1f1f1f] bg-[#000000]/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-7 h-7 rounded bg-white flex items-center justify-center">
+                    <i class="fa-solid fa-layer-group text-black text-xs"></i>
+                </div>
+                <span class="font-semibold text-lg tracking-tight text-white">MarketSync</span>
+            </div>
+            <div class="flex items-center">
+                <span class="flex items-center text-xs font-medium text-gray-400 bg-[#111] px-3 py-1.5 rounded-md border border-[#222]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+                    Live Connection
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-10 flex flex-col">
+        
+        <div class="mb-10 animate-fade" style="animation-delay: 0.1s;">
+            <h1 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3 text-white">
+                Live Job Market Overview
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base max-w-2xl">
+                Automatically extracting and unifying job market data from isolated platforms into a single, clean database.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 animate-fade" style="animation-delay: 0.2s;">
+            <div class="premium-card p-6">
+                <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wider">Total Records</p>
+                <h2 class="text-3xl font-light text-white" id="total-records">--</h2>
+            </div>
+            
+            <div class="premium-card p-6">
+                <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wider">Active Scrapers</p>
+                <h2 class="text-3xl font-light text-white" id="active-sources">--</h2>
+            </div>
+
+            <div class="premium-card p-6">
+                <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wider">Last Sync</p>
+                <h2 class="text-3xl font-light text-white" id="sync-time">--:--</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1 min-h-[500px] animate-fade" style="animation-delay: 0.3s;">
+            
+            <div class="lg:col-span-1 flex flex-col space-y-6">
+                
+                <div class="premium-card p-6 flex flex-col">
+                    <h3 class="text-sm font-medium text-white mb-4">Ingestion Volume</h3>
+                    <div class="relative w-full h-[160px] flex items-center justify-center">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="premium-card p-6 flex-1">
+                    <h3 class="text-sm font-medium text-white mb-4 border-b border-[#222] pb-3">Active Data Origins</h3>
+                    <ul id="origins-list" class="space-y-4 mt-4">
+                        </ul>
+                </div>
+                
+            </div>
+
+            <div class="lg:col-span-3 premium-card flex flex-col overflow-hidden">
+                <div class="p-4 border-b border-[#1f1f1f] flex justify-between items-center bg-[#050505]">
+                    <h3 class="text-sm font-medium text-white">Unified Database Feed</h3>
+                    <button onclick="fetchMarketData()" class="text-xs font-medium text-gray-400 hover:text-white transition-colors flex items-center bg-[#111] hover:bg-[#222] px-3 py-1.5 rounded border border-[#222]">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="overflow-y-auto flex-1 w-full p-1">
+                    <table class="w-full text-left text-sm table-fixed">
+                        <thead class="bg-[#0a0a0a] sticky top-0 z-10">
+                            <tr>
+                                <th class="py-3 px-5 font-medium text-gray-500 w-2/5 border-b border-[#1f1f1f]">Job Title</th>
+                                <th class="py-3 px-5 font-medium text-gray-500 w-1/5 border-b border-[#1f1f1f]">Company</th>
+                                <th class="py-3 px-5 font-medium text-gray-500 w-1/5 border-b border-[#1f1f1f]">Location</th>
+                                <th class="py-3 px-5 font-medium text-gray-500 text-right w-1/5 border-b border-[#1f1f1f]">Source</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="divide-y divide-[#1f1f1f]">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Simple Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('sync-time').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+        setInterval(updateClock, 60000);
+        updateClock();
+
+        let myChart = null;
+
+        async function fetchMarketData() {
+            try {
+                const response = await fetch('http://localhost:8000/api/market-data');
+                const data = await response.json();
+                
+                if(data.status === "success") {
+                    document.getElementById('total-records').innerText = data.metrics.total_extracted.toLocaleString();
+                    document.getElementById('active-sources').innerText = Object.keys(data.metrics.sources_breakdown).length;
+                    
+                    renderTable(data.table_data);
+                    renderChart(data.metrics.sources_breakdown);
+                    renderOriginsList(data.table_data);
+                }
+            } catch (error) {
+                console.error("API Error:", error);
+                document.getElementById('table-body').innerHTML = `
+                    <tr><td colspan="4" class="py-8 text-center text-red-500 text-sm">
+                    Cannot connect to backend server.
+                    </td></tr>`;
+            }
+        }
+
+        // NEW: Function to build the list of exact sources under the chart
+        function renderOriginsList(rows) {
+            const listContainer = document.getElementById('origins-list');
+            listContainer.innerHTML = '';
+            
+            // Find all unique source names from the database
+            const uniqueSources = [...new Set(rows.map(item => item.source))];
+            
+            uniqueSources.forEach(source => {
+                let icon = "fa-database";
+                let colorClass = "text-gray-400";
+                
+                if(source.toLowerCase().includes('api')) { icon = "fa-plug"; colorClass = "text-blue-400"; }
+                if(source.toLowerCase().includes('web') || source.toLowerCase().includes('realpython')) { icon = "fa-globe"; colorClass = "text-purple-400"; }
+                if(source.toLowerCase().includes('csv')) { icon = "fa-file-lines"; colorClass = "text-emerald-400"; }
+
+                const li = document.createElement('li');
+                li.className = "flex items-center text-sm text-gray-300";
+                li.innerHTML = `
+                    <div class="w-6 flex justify-center mr-2 ${colorClass}">
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+                    <span class="truncate" title="${source}">${source}</span>
+                    <i class="fa-solid fa-check ml-auto text-green-500/50 text-xs"></i>
+                `;
+                listContainer.appendChild(li);
+            });
+        }
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            rows.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-[#111] transition-colors group row-enter";
+                tr.style.animationDelay = `${index * 0.03}s`; // Faster, smoother entry
+                
+                // Ultra-minimal monochrome tags
+                let tagText = "File";
+                if(row.source.toLowerCase().includes('api')) tagText = "API";
+                if(row.source.toLowerCase().includes('web') || row.source.toLowerCase().includes('realpython')) tagText = "Web";
+                
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 text-gray-200 font-medium truncate pr-4">
+                        ${row.job_title}
+                    </td>
+                    <td class="py-3.5 px-5 text-gray-500 truncate pr-4 text-sm">
+                        ${row.company_name || '--'}
+                    </td>
+                    <td class="py-3.5 px-5 text-gray-500 truncate pr-4 text-sm">
+                        ${row.location || 'Remote'}
+                    </td>
+                    <td class="py-3.5 px-5 text-right">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-[#1a1a1a] text-gray-400 border border-[#333] text-[10px] font-medium tracking-wide uppercase">
+                            ${tagText}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderChart(sourcesData) {
+            const ctx = document.getElementById('sourceChart').getContext('2d');
+            if (myChart) myChart.destroy(); 
+            
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(sourcesData),
+                    datasets: [{
+                        data: Object.values(sourcesData),
+                        // Sleek, muted professional colors
+                        backgroundColor: ['#ffffff', '#555555', '#222222'],
+                        borderColor: '#0a0a0a',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%', // Thinner ring
+                    plugins: {
+                        legend: { display: false } // Hide chart legend to make it cleaner
+                    },
+                    animation: { animateScale: true }
+                }
+            });
+        }
+
+        // Fetch data on load
+        fetchMarketData();
+    </script>
+</body>
+</html>
